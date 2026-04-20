@@ -1,5 +1,6 @@
 com\electromart\ElectroMartIndiaApplication.class
 com\electromart\dto\PaymentOrderDto$PaymentOrderDtoBuilder.class
+com\electromart\strategy\order\CancelOrderStrategy.class
 com\electromart\service\impl\OrderServiceImpl.class
 com\electromart\entity\PaymentStatus.class
 com\electromart\entity\Category.class
@@ -11,6 +12,8 @@ com\electromart\entity\Role.class
 com\electromart\exception\AppException.class
 com\electromart\controller\CartController.class
 com\electromart\entity\User.class
+com\electromart\strategy\order\UpdatePaymentStatusStrategy.class
+com\electromart\strategy\order\OrderActionStrategy.class
 com\electromart\service\impl\ProductServiceImpl.class
 com\electromart\service\impl\CurrentUserServiceImpl.class
 com\electromart\exception\UnauthorizedException.class
@@ -27,7 +30,9 @@ com\electromart\entity\OrderItem.class
 com\electromart\dto\LoginRequest.class
 com\electromart\service\OrderService.class
 com\electromart\dto\ProductDto$ProductDtoBuilder.class
+com\electromart\factory\OrderFactory.class
 com\electromart\config\JwtProperties.class
+com\electromart\strategy\order\UpdateOrderStatusStrategy.class
 com\electromart\dto\ApiErrorResponse$ApiErrorResponseBuilder.class
 com\electromart\service\impl\AddressServiceImpl.class
 com\electromart\service\AddressService.class
@@ -48,10 +53,12 @@ com\electromart\repository\AddressRepository.class
 com\electromart\dto\AddressDto$AddressDtoBuilder.class
 com\electromart\service\AuthService.class
 com\electromart\service\impl\PaymentServiceImpl.class
+com\electromart\strategy\order\OrderStrategyContext.class
 com\electromart\dto\CartItemDto.class
 com\electromart\security\JwtTokenProvider.class
 com\electromart\security\CustomUserDetailsService.class
 com\electromart\config\GlobalModelAttributes.class
+com\electromart\strategy\order\MarkPaidStrategy.class
 com\electromart\security\JwtAuthenticationFilter.class
 com\electromart\controller\OrderApiController.class
 com\electromart\repository\OrderRepository.class

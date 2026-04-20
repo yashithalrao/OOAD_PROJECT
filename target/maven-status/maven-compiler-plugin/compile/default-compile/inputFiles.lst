@@ -38,6 +38,7 @@ C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\exception\AppE
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\exception\GlobalExceptionHandler.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\exception\ResourceNotFoundException.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\exception\UnauthorizedException.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\factory\OrderFactory.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\repository\AddressRepository.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\repository\CartItemRepository.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\repository\CartRepository.java
@@ -63,3 +64,9 @@ C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\service\impl\P
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\service\OrderService.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\service\PaymentService.java
 C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\service\ProductService.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\strategy\order\CancelOrderStrategy.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\strategy\order\MarkPaidStrategy.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\strategy\order\OrderActionStrategy.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\strategy\order\OrderStrategyContext.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\strategy\order\UpdateOrderStatusStrategy.java
+C:\Users\vinay\Desktop\electro-mart\src\main\java\com\electromart\strategy\order\UpdatePaymentStatusStrategy.java

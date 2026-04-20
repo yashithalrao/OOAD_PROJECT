@@ -13,20 +13,29 @@ import com.electromart.entity.PaymentStatus;
 import com.electromart.entity.Product;
 import com.electromart.exception.AppException;
 import com.electromart.exception.ResourceNotFoundException;
+import com.electromart.factory.OrderFactory;
 import com.electromart.repository.OrderRepository;
 import com.electromart.repository.ProductRepository;
 import com.electromart.service.AddressService;
 import com.electromart.service.CartService;
 import com.electromart.service.CurrentUserService;
 import com.electromart.service.OrderService;
+import com.electromart.strategy.order.CancelOrderStrategy;
+import com.electromart.strategy.order.MarkPaidStrategy;
+import com.electromart.strategy.order.OrderStrategyContext;
+import com.electromart.strategy.order.UpdateOrderStatusStrategy;
+import com.electromart.strategy.order.UpdatePaymentStatusStrategy;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Slf4j
 @Service
@@ -44,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
     public Order createOrderFromCurrentCart(Long addressId) {
         log.info("Creating order from cart for addressId={}", addressId);
         Cart cart = cartService.getCurrentUserCartEntity();
-        if (cart.getItems().isEmpty()) {
+        if (cart == null || cart.getItems() == null || cart.getItems().isEmpty()) {
             throw new AppException("Your cart is empty.");
         }
         if (addressId == null) {
@@ -53,8 +62,7 @@ public class OrderServiceImpl implements OrderService {
 
         Address address = addressService.getAddressEntityForCurrentUser(addressId);
 
-        Order order = new Order();
-        order.setUser(currentUserService.getCurrentUser());
+        Order order = OrderFactory.createOrder(currentUserService.getCurrentUser(), cart.getItems());
         order.setAddress(address);
         order.setOrderNumber("EMI-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         order.setPaymentProvider("RAZORPAY");
@@ -125,21 +133,31 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void markOrderPaid(String orderNumber, String paymentReference) {
         Order order = getOrderEntity(orderNumber);
-        order.setPaymentStatus(PaymentStatus.PAID);
-        order.setStatus(OrderStatus.PROCESSING);
+        OrderStrategyContext.executeStrategy(new MarkPaidStrategy(), order);
+        OrderStrategyContext.executeStrategy(new UpdateOrderStatusStrategy(OrderStatus.PROCESSING), order);
         order.setPaymentReference(paymentReference);
     }
 
     @Override
     @Transactional
     public OrderDto updateOrder(String orderNumber, OrderDto updatedDto) {
+        if (updatedDto == null) {
+            throw new AppException("Order update payload is required.");
+        }
+
         Order order = getOrderEntity(orderNumber);
 
-        if (updatedDto.getStatus() != null && !updatedDto.getStatus().isBlank()) {
-            order.setStatus(parseOrderStatus(updatedDto.getStatus()));
+        if (StringUtils.hasText(updatedDto.getStatus())) {
+            OrderStrategyContext.executeStrategy(
+                    new UpdateOrderStatusStrategy(parseOrderStatus(updatedDto.getStatus())),
+                    order
+            );
         }
-        if (updatedDto.getPaymentStatus() != null && !updatedDto.getPaymentStatus().isBlank()) {
-            order.setPaymentStatus(parsePaymentStatus(updatedDto.getPaymentStatus()));
+        if (StringUtils.hasText(updatedDto.getPaymentStatus())) {
+            OrderStrategyContext.executeStrategy(
+                    new UpdatePaymentStatusStrategy(parsePaymentStatus(updatedDto.getPaymentStatus())),
+                    order
+            );
         }
         order.setPaymentReference(updatedDto.getPaymentReference());
 
@@ -156,12 +174,14 @@ public class OrderServiceImpl implements OrderService {
         if (order.getStatus() == OrderStatus.DELIVERED) {
             throw new AppException("Delivered orders cannot be cancelled.");
         }
-        order.setStatus(OrderStatus.CANCELLED);
+        OrderStrategyContext.executeStrategy(new CancelOrderStrategy(), order);
         log.info("Order {} cancelled successfully", orderNumber);
         return mapToDto(orderRepository.save(order));
     }
 
     private OrderDto mapToDto(Order order) {
+        Objects.requireNonNull(order, "order must not be null");
+
         AddressDto addressDto = null;
         if (order.getAddress() != null) {
             addressDto = AddressDto.builder()
@@ -183,12 +203,12 @@ public class OrderServiceImpl implements OrderService {
         return OrderDto.builder()
                 .orderNumber(order.getOrderNumber())
                 .totalAmount(order.getTotalAmount())
-                .status(order.getStatus().name())
-                .paymentStatus(order.getPaymentStatus().name())
+                .status(order.getStatus() != null ? order.getStatus().name() : null)
+                .paymentStatus(order.getPaymentStatus() != null ? order.getPaymentStatus().name() : null)
                 .paymentReference(order.getPaymentReference())
                 .createdAt(order.getCreatedAt())
                 .address(addressDto)
-                .items(order.getItems().stream()
+                .items((order.getItems() != null ? order.getItems() : Collections.<OrderItem>emptyList()).stream()
                         .map(item -> OrderItemDto.builder()
                                 .productName(item.getProductName())
                                 .productImageUrl(item.getProductImageUrl())
@@ -201,6 +221,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private OrderStatus parseOrderStatus(String value) {
+        if (!StringUtils.hasText(value)) {
+            throw new AppException("Invalid order status: " + value);
+        }
         try {
             return OrderStatus.valueOf(value.trim().toUpperCase());
         } catch (IllegalArgumentException exception) {
@@ -209,6 +232,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private PaymentStatus parsePaymentStatus(String value) {
+        if (!StringUtils.hasText(value)) {
+            throw new AppException("Invalid payment status: " + value);
+        }
         try {
             return PaymentStatus.valueOf(value.trim().toUpperCase());
         } catch (IllegalArgumentException exception) {
